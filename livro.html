@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dom Casmurro - Livro Mágico</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital@0;1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #5a4bb1;
+            --accent-color: #9f8aff;
+            --dark-color: #1e1838;
+            --light-color: #f0e9ff;
+            --text-color: #2a2349;
+            --paper-color: #f5f0e6;
+            --shadow-color: rgba(90, 75, 177, 0.4);
+            --gold: #d4af37;
+            --old-paper: #f2e8c9;
+            --ink: #1a1526;
+            --bronze: #cd7f32;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cormorant Garamond', serif;
+            color: var(--ink);
+            background: linear-gradient(135deg, var(--dark-color) 0%, #0a0815 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        /* Estrelas de fundo mágicas */
+        .stars-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            animation: twinkle 5s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+
+        /* Container principal centralizado */
+        .main-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* Livro com efeito 3D */
+        .book {
+            position: relative;
+            width: 1000px;
+            height: 700px;
+            perspective: 2000px;
+            margin: 0 auto;
+        }
+
+        /* Páginas do livro - lado a lado como livro aberto */
+        .book-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.7s cubic-bezier(0.645, 0.045, 0.355, 1);
+            display: flex;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.6);
+            border-radius: 10px;
+        }
+
+        /* Página única (texto e imagem juntos) */
+        .page {
+            width: 100%;
+            height: 100%;
+            background-color: var(--old-paper);
+            border-radius: 8px;
+            box-shadow: 5px 5px 20px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            overflow: hidden;
+            background-image: 
+                linear-gradient(rgba(0,0,0,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,0,0,0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+            border: 1px solid #d4be84;
+            display: none;
+            flex-direction: column;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .page.active {
+            display: flex;
+            animation: fadeIn 0.8s ease;
+        }
+
+        /* Efeito de página envelhecida */
+        .page::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(rgba(0,0,0,0.03) 0%, transparent 8%, transparent 92%, rgba(0,0,0,0.03) 100%);
+            pointer-events: none;
+        }
+
+        /* Estilos diferentes para cada página */
+        #page-1 {
+            background: linear-gradient(to bottom, #f5f0e6, #e8e0d2);
+        }
+
+        #page-2 {
+            background: linear-gradient(to bottom, #f5f0e6, #e8dbc9);
+        }
+
+        #page-3 {
+            background: linear-gradient(to bottom, #f5f0e6, #e2d9c3);
+        }
+
+        #page-4 {
+            background: linear-gradient(to bottom, #f5f0e6, #ddd6bf);
+        }
+
+        /* Conteúdo das páginas */
+        .page-content {
+            max-width: 100%;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .page-number {
+            position: absolute;
+            bottom: 15px;
+            font-family: 'Cinzel', serif;
+            color: var(--primary-color);
+            font-size: 1rem;
+        }
+
+        .page .page-number {
+            right: 25px;
+        }
+
+        .chapter-title {
+            font-family: 'Cinzel', serif;
+            color: var(--primary-color);
+            font-size: 2.2rem;
+            margin-bottom: 0.8rem;
+            border-bottom: 2px solid var(--gold);
+            padding-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .chapter-subtitle {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: #5a4bb1;
+            text-align: center;
+            margin-bottom: 1.2rem;
+            font-size: 1.2rem;
+        }
+
+        .chapter-text {
+            line-height: 1.5;
+            margin-bottom: 0.8rem;
+            font-size: 1.15rem; /* Aumentado 1cm */
+            text-align: justify;
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        /* Layout de duas colunas para texto e imagem */
+        .two-columns {
+            display: flex;
+            gap: 25px;
+            margin: 5px 0;
+            height: 75%;
+        }
+
+        .text-column {
+            flex: 1.2;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .image-column {
+            flex: 0.9;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            padding-top: 15px;
+        }
+
+        /* Imagens no livro */
+        .book-image {
+            width: 100%;
+            max-height: 220px;
+            object-fit: cover;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .image-note {
+            font-size: 0.85rem;
+            color: var(--bronze);
+            text-align: center;
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
+        /* Elementos de citação e destaques */
+        .quote {
+            background: linear-gradient(to right, rgba(212, 175, 55, 0.1), transparent);
+            border-left: 3px solid var(--gold);
+            padding: 10px 15px;
+            margin: 10px 0;
+            font-style: italic;
+            position: relative;
+            font-size: 1.1rem; /* Aumentado */
+        }
+
+        .quote::before {
+            content: '"';
+            font-size: 2rem;
+            color: var(--gold);
+            position: absolute;
+            left: 5px;
+            top: -10px;
+            opacity: 0.3;
+        }
+
+        .highlight {
+            background-color: rgba(159, 138, 255, 0.1);
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            border-left: 2px solid var(--accent-color);
+        }
+
+        /* Listas estilizadas */
+        .styled-list {
+            list-style-type: none;
+            margin: 10px 0;
+        }
+
+        .styled-list li {
+            padding: 5px 0;
+            padding-left: 22px;
+            position: relative;
+            margin-bottom: 5px;
+            font-size: 1.1rem; /* Aumentado */
+        }
+
+        .styled-list li::before {
+            content: '✦';
+            position: absolute;
+            left: 0;
+            color: var(--accent-color);
+            font-size: 1.1rem; /* Aumentado */
+        }
+
+        /* Lista com duas colunas apenas para o slide 3 */
+        .two-column-list {
+            list-style-type: none;
+            margin: 10px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .two-column-list li {
+            padding: 5px 0;
+            padding-left: 22px;
+            position: relative;
+            margin-bottom: 5px;
+            font-size: 1.1rem; /* Aumentado */
+            flex: 1 0 45%;
+        }
+
+        .two-column-list li::before {
+            content: '✦';
+            position: absolute;
+            left: 0;
+            color: var(--accent-color);
+            font-size: 1.1rem; /* Aumentado */
+        }
+
+        /* Botões de navegação */
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: auto;
+            padding-top: 1rem;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(145deg, var(--primary-color), var(--accent-color));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(90, 75, 177, 0.2);
+            color: var(--light-color);
+            border: 1px solid var(--accent-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(90, 75, 177, 0.4);
+            transform: translateY(-3px);
+        }
+
+        .btn-poem {
+            background: linear-gradient(145deg, #8a6dd1, #6b4bb1);
+            color: white;
+            font-style: italic;
+        }
+
+        /* Capa do livro */
+        .book-cover {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(58, 50, 117, 0.8), rgba(42, 35, 73, 0.8)), url('https://i.postimg.cc/RFgHk0wv/capa.jpg') center/cover;
+            border-radius: 12px;
+            box-shadow: 15px 15px 50px rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--gold);
+            text-align: center;
+            padding: 2rem;
+            border: 2px solid var(--gold);
+            z-index: 10;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 1.5s cubic-bezier(0.645, 0.045, 0.355, 1);
+            overflow: hidden;
+        }
+
+        .book-cover h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+            animation: glow 2s infinite alternate;
+            position: relative;
+            z-index: 2;
+        }
+
+        .book-cover p {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 2;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.7);
+        }
+
+        .book-cover .open-btn {
+            padding: 1rem 2.5rem;
+            background: transparent;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            border-radius: 30px;
+            font-family: 'Cinzel', serif;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.5s ease;
+            animation: pulse 2s infinite;
+            position: relative;
+            z-index: 2;
+        }
+
+        .book-cover .open-btn:hover {
+            background: var(--gold);
+            color: var(--dark-color);
+            transform: scale(1.05);
+        }
+
+        /* Elementos decorativos flutuantes */
+        .floating-element {
+            position: absolute;
+            pointer-events: none;
+            z-index: 5;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-element:nth-child(2n) {
+            animation-delay: 1s;
+            animation-duration: 7s;
+        }
+
+        .floating-element:nth-child(3n) {
+            animation-delay: 2s;
+            animation-duration: 8s;
+        }
+
+        .magic-sparkle {
+            width: 8px;
+            height: 8px;
+            background: var(--gold);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--gold);
+        }
+
+        .magic-sparkle.blue {
+            background: var(--accent-color);
+            box-shadow: 0 0 10px var(--accent-color);
+        }
+
+        /* Animações */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes glow {
+            from { text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5), 0 0 0 rgba(212, 175, 55, 0.5); }
+            to { text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5), 0 0 20px rgba(212, 175, 55, 0.8); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.4); }
+           70% { transform: scale(1.02); box-shadow: 0 0 0 10px rgba(212, 175, 55, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        @keyframes magicTransition {
+            0% { opacity: 0; filter: blur(10px); transform: scale(1.1); }
+            100% { opacity: 1; filter: blur(0); transform: scale(1); }
+        }
+
+        /* Responsividade */
+        @media (max-width: 1100px) {
+            .book {
+                width: 95%;
+                height: 650px;
+            }
+        }
+
+        @media (max-width: 1000px) {
+            .book {
+                width: 90%;
+                height: 600px;
+            }
+            
+            .two-columns {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .image-column {
+                order: -1;
+                margin-bottom: 15px;
+                padding-top: 0;
+            }
+            
+            .book-image {
+                max-height: 200px;
+            }
+            
+            .two-column-list li {
+                flex: 1 0 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .book {
+                height: 500px;
+            }
+            
+            .page {
+                padding: 25px;
+            }
+            
+            .chapter-title {
+                font-size: 1.8rem;
+            }
+            
+            .book-cover h1 {
+                font-size: 2.5rem;
+            }
+            
+            .book-cover p {
+                font-size: 1.2rem;
+            }
+            
+            .two-columns {
+                flex-direction: column;
+            }
+            
+            .book-image {
+                max-height: 160px;
+            }
+            
+            .chapter-text, .quote, .styled-list li, .two-column-list li {
+                font-size: 1rem;
+            }
+            
+            .btn {
+                padding: 0.7rem 1.2rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fundo com estrelas -->
+    <div class="stars-background" id="stars"></div>
+    
+    <!-- Container principal centralizado -->
+    <div class="main-container">
+        <!-- Livro -->
+        <div class="book">
+            <!-- Capa do livro -->
+            <div class="book-cover" id="book-cover">
+                <h1>DOM CASMURRO</h1>
+                <p>Machado de Assis</p>
+                <p>Uma jornada pelas memórias de Bentinho</p>
+                <button class="open-btn" id="open-book">Abrir Livro</button>
+                
+                <!-- Elementos decorativos flutuantes -->
+                <div class="floating-element magic-sparkle" style="top: 20%; left: 15%;"></div>
+                <div class="floating-element magic-sparkle blue" style="top: 70%; left: 80%;"></div>
+                <div class="floating-element magic-sparkle" style="top: 40%; left: 85%;"></div>
+                <div class="floating-element magic-sparkle blue" style="top: 80%; left: 20%;"></div>
+            </div>
+
+            <!-- Páginas do livro (inicialmente escondidas) -->
+            <div class="book-inner" id="book-inner" style="display: none;">
+                <!-- Página 1 (antiga página 2) -->
+                <div class="page active" id="page-1">
+                    <div class="page-content">
+                        <h2 class="chapter-title">A Obra</h2>
+                        <p class="chapter-subtitle">Resumo da Trama</p>
+                        
+                        <div class="two-columns">
+                            <div class="text-column">
+                                <div class="chapter-text">
+                                    <p>No coração da narrativa está Bentinho Santiago, o narrador que, já idoso, decide escrever suas memórias. Prometido pela mãe ao seminário, apaixona-se por Capitu, vizinha de <em>"olhos de cigana oblíqua e dissimulada"</em>.</p>
+                                    
+                                    
+                                    <ul class="styled-list">
+                                        <li>Evita o seminário e se casa, mas é consumido por ciúme</li>
+                                        <li>Desconfia que Capitu o traiu com o amigo Escobar</li>
+                                        <li>Acredita que seu filho Ezequiel seria fruto dessa traição</li>
+                                    </ul>
+                                    
+
+                                    <div class="highlight">
+                                        <p>A obra foi publicada em 1899 e é considerada uma das maiores realizações de Machado de Assis, representando o Realismo brasileiro em sua forma mais refinada.</p>
+                                    </div>
+
+                                </div>
+                            </div>
+                            <div class="image-column">
+                                <img src="https://i.postimg.cc/vTLJ7Jh3/bentinhoecapitu.jpg" class="book-image" alt="Bentinho e Capitu">
+                                <p class="image-note">Bentinho e Capitu: um dos casais mais enigmáticos da literatura brasileira</p>
+                                <div class="quote">
+                                        O romance não dá respostas: traição ou imaginação doentia? Machado deixa o leitor suspenso entre dúvida e desconfiança.
+                                </div>
+
+                        
+                            </div>
+                        </div>
+                        
+                        <div class="navigation-buttons">
+                            <button class="btn btn-secondary prev-page" style="visibility: hidden;">
+                                <i class="fas fa-arrow-left"></i>
+                                <span>Anterior</span>
+                            </button>
+                            <button class="btn btn-primary next-page">
+                                <span>Próxima</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="page-number">1</div>
+                    </div>
+                    
+                    <!-- Elementos decorativos flutuantes -->
+                    <div class="floating-element magic-sparkle blue" style="top: 15%; left: 90%;"></div>
+                    <div class="floating-element magic-sparkle" style="top: 85%; left: 8%;"></div>
+                </div>
+                
+                <!-- Página 2 (antiga página 3) -->
+                <div class="page" id="page-2">
+                    <div class="page-content">
+                        <h2 class="chapter-title">PERÍODO LITERÁRIO</h2>
+                        <p class="chapter-subtitle">Realismo brasileiro</p>
+                        
+                        <div class="two-columns">
+                            <div class="text-column">
+                                <div class="chapter-text">
+                                    <p>Dom Casmurro é uma das obras-primas do Realismo brasileiro, movimento literário que surgiu na segunda metade do século XIX.</p>
+                                    
+                                    <div class="highlight">
+                                        <strong>Características:</strong>
+                                        <ul class="styled-list">
+                                            <li>Objectividade, análise crítica social e institucional</li>
+                                            <li>Psicologismo e profundidade psicológica</li>
+                                            <li>Narrador onisciente e frequentemente irônico</li>
+                                            <li>Abordagem de temas cotidianos e conflitos interiores</li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <div class="highlight">
+                                        <strong>Autores:</strong> Machado de Assis (maior expoente), Aluísio Azevedo (O Cortiço), Raul Pompéia (O Ateneu).
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="image-column">
+                                <img src="https://i.postimg.cc/SNmFQKQ5/realismobr.jpg" class="book-image" alt="Realismo Brasileiro">
+                                <p class="image-note">O Realismo brasileiro: crítica social e profundidade psicológica</p>
+                            </div>
+                        </div>
+                        
+                        <div class="navigation-buttons">
+                            <button class="btn btn-secondary prev-page">
+                                <i class="fas fa-arrow-left"></i>
+                                <span>Anterior</span>
+                            </button>
+                            <button class="btn btn-primary next-page">
+                                <span>Próxima</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="page-number">2</div>
+                    </div>
+                    
+                    <!-- Elementos decorativos flutuantes -->
+                    <div class="floating-element magic-sparkle" style="top: 30%; left: 4%;"></div>
+                    <div class="floating-element magic-sparkle blue" style="top: 70%; left: 96%;"></div>
+                </div>
+                
+                <!-- Página 3 (antiga página 4) -->
+                <div class="page" id="page-3">
+                    <div class="page-content">
+                        <h2 class="chapter-title">CONTEXTO HISTÓRICO</h2>
+                        <p class="chapter-subtitle">Brasil, final do séc. XIX</p>
+                        
+                        <div class="two-columns">
+                            <div class="text-column">
+                                <div class="chapter-text">
+                                    <div class="highlight">
+                                        <strong>Político:</strong> Fim do Império (1889) → República.
+                                    </div>
+                                    
+                                    <div class="highlight">
+                                        <strong>Social:</strong> Abolição da escravidão (1888), patriarcalismo, ascensão burguesa.
+                                    </div>
+                                    
+                                    <div class="highlight">
+                                        <strong>Cultural:</strong> influências positivistas e do Realismo europeu.
+                                    </div>
+                                    
+                                    <div class="quote">
+                                        Na obra: religião (seminário), controle familiar, casamento como contrato social.
+                                    </div>
+                                    
+                                    <ul class="two-column-list">
+                                        <li>A sociedade patriarcal brasileira</li>
+                                        <li>As convenções sociais da época</li>
+                                        <li>O papel da Igreja e da família</li>
+                                        <li>As transformações do período</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="image-column">
+                                <img src="https://i.postimg.cc/rp5SvLPy/sociedade-do-scxix-14-728.webp" class="book-image" alt="Brasil Século XIX">
+                                <p class="image-note">A sociedade carioca do século XIX, pano de fundo para a trama</p>
+                            </div>
+                        </div>
+                        
+                        <div class="navigation-buttons">
+                            <button class="btn btn-secondary prev-page">
+                                <i class="fas fa-arrow-left"></i>
+                                <span>Anterior</span>
+                            </button>
+                            <button class="btn btn-primary next-page">
+                                <span>Próxima</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="page-number">3</div>
+                    </div>
+                    
+                    <!-- Elementos decorativos flutuantes -->
+                    <div class="floating-element magic-sparkle blue" style="top: 20%; left: 95%;"></div>
+                    <div class="floating-element magic-sparkle" style="top: 80%; left: 3%;"></div>
+                </div>
+                
+                <!-- Página 4 (antiga página 5) -->
+                <div class="page" id="page-4">
+                    <div class="page-content">
+                        <h2 class="chapter-title">ANÁLISE CRÍTICA</h2>
+                        <p class="chapter-subtitle">Sociedade e Universalidade</p>
+                        
+                        <div class="two-columns">
+                            <div class="text-column">
+                                <div class="chapter-text">
+                                    <div class="highlight">
+                                        <strong>Sociedade da época:</strong>
+                                        <ul class="styled-list">
+                                            <li>Instituições familiares e religiosas controlam destinos</li>
+                                            <li>Casamento = mais contrato que amor</li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <div class="highlight">
+                                        <strong>Questões universais:</strong>
+                                        <ul class="styled-list">
+                                            <li>Ciúme, memória falha, subjetividade</li>
+                                            <li>Narrador não confiável → devemos acreditar em Bentinho?</li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <div class="quote">
+                                        Atualidade: Capitu silenciada (debate de gênero). Dúvida eterna = reflexo da construção de narrativas.
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                            <div class="image-column">
+                                <img src="https://i.postimg.cc/FR8kRWqC/capitu.jpg" class="book-image" alt="Análise Crítica">
+                                <p class="image-note">A ambiguidade narrativa: traição real ou projeção do ciúme?</p>
+                            </div>
+                        </div>
+                        
+                        <div class="navigation-buttons">
+                            <button class="btn btn-secondary prev-page">
+                                <i class="fas fa-arrow-left"></i>
+                                <span>Anterior</span>
+                            </button>
+                            <button class="btn btn-poem" id="poem-btn">
+                                <i class="fas fa-book-open"></i>
+                                <span>Ler Poema</span>
+                            </button>
+                        </div>
+                        
+                        <div class="page-number">4</div>
+                    </div>
+                    
+                    <!-- Elementos decorativos flutuantes -->
+                    <div class="floating-element magic-sparkle" style="top: 25%; left: 6%;"></div>
+                    <div class="floating-element magic-sparkle blue" style="top: 75%; left: 94%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Variáveis globais
+            let currentPage = 0;
+            const totalPages = document.querySelectorAll('.page').length;
+            const bookCover = document.getElementById('book-cover');
+            const bookInner = document.getElementById('book-inner');
+            
+            // Criar estrelas de fundo
+            function createStars() {
+                const starsContainer = document.getElementById('stars');
+                for (let i = 0; i < 100; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    star.style.width = `${Math.random() * 3 + 1}px`;
+                    star.style.height = star.style.width;
+                    star.style.top = `${Math.random() * 100}%`;
+                    star.style.left = `${Math.random() * 100}%`;
+                    star.style.animationDelay = `${Math.random() * 5}s`;
+                    starsContainer.appendChild(star);
+                }
+            }
+            
+            // Adicionar elementos decorativos flutuantes
+            function addFloatingElements() {
+                for (let i = 0; i < 12; i++) {
+                    const sparkle = document.createElement('div');
+                    sparkle.className = 'floating-element magic-sparkle';
+                    if (i % 3 === 0) sparkle.classList.add('blue');
+                    
+                    sparkle.style.top = `${Math.random() * 80 + 10}%`;
+                    sparkle.style.left = `${Math.random() * 80 + 10}%`;
+                    
+                    document.body.appendChild(sparkle);
+                }
+            }
+            
+            // Abrir o livro
+            document.getElementById('open-book').addEventListener('click', function() {
+                bookCover.style.display = 'none';
+                bookInner.style.display = 'flex';
+                updatePage(0);
+                createStars();
+                addFloatingElements();
+            });
+            
+            // Atualizar a página atual
+            function updatePage(pageIndex) {
+                if (pageIndex < 0 || pageIndex >= totalPages) return;
+                
+                // Animação de transição mágica
+                const currentActive = document.querySelector('.page.active');
+                if (currentActive) {
+                    currentActive.classList.remove('active');
+                }
+                
+                currentPage = pageIndex;
+                
+                setTimeout(() => {
+                    const nextPage = document.getElementById(`page-${currentPage + 1}`);
+                    nextPage.classList.add('active');
+                    nextPage.style.animation = 'magicTransition 0.8s ease';
+                    
+                    // Atualizar botões de navegação
+                    updateNavigationButtons();
+                }, 100);
+            }
+            
+            // Atualizar estado dos botões de navegação
+            function updateNavigationButtons() {
+                const prevButtons = document.querySelectorAll('.prev-page');
+                const nextButtons = document.querySelectorAll('.next-page');
+                
+                // Primeira página - esconder botão anterior
+                if (currentPage === 0) {
+                    prevButtons.forEach(btn => {
+                        btn.style.visibility = 'hidden';
+                    });
+                } else {
+                    prevButtons.forEach(btn => {
+                        btn.style.visibility = 'visible';
+                    });
+                }
+                
+                // Última página - mudar para botão especial
+                if (currentPage === totalPages - 1) {
+                    nextButtons.forEach(btn => {
+                        btn.style.display = 'none';
+                    });
+                    document.getElementById('poem-btn').style.display = 'flex';
+                } else {
+                    nextButtons.forEach(btn => {
+                        btn.style.display = 'flex';
+                    });
+                    document.getElementById('poem-btn').style.display = 'none';
+                }
+            }
+            
+            // Avançar para a próxima página
+            function nextPage() {
+                if (currentPage < totalPages - 1) {
+                    updatePage(currentPage + 1);
+                }
+            }
+            
+            // Voltar para a página anterior
+            function prevPage() {
+                if (currentPage > 0) {
+                    updatePage(currentPage - 1);
+                }
+            }
+            
+            // Event listeners para os botões de navegação
+            document.querySelectorAll('.next-page').forEach(btn => {
+                btn.addEventListener('click', nextPage);
+            });
+            
+            document.querySelectorAll('.prev-page').forEach(btn => {
+                btn.addEventListener('click', prevPage);
+            });
+            
+            // Botão especial da última página
+            document.getElementById('poem-btn').addEventListener('click', function() {
+                window.location.href = 'proxima-apresentacao.html';
+            });
+            
+            // Navegação por teclado
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'ArrowRight') {
+                    nextPage();
+                } else if (e.key === 'ArrowLeft') {
+                    prevPage();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
